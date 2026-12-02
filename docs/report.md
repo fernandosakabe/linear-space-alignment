@@ -2,6 +2,8 @@
 
 Fernando Kenji Sakabe · CS 466
 
+Study rerun: 2026-12-02. Match +1, mismatch -1, insertion -1, deletion -1 for both DNA and proteins.
+
 ## Research question
 
 Can an implementation recover an exact Smith–Waterman local alignment while replacing the quadratic traceback matrix with linear storage, and what runtime cost accompanies that reduction?
@@ -14,7 +16,7 @@ The study uses the original SISY/RIPC assessment archive, including historical P
 
 The archive also supplies 76 RIPC domains with historical SCOP labels. Pairing domains yields 59 pairs from the same superfamily and 2,781 pairs from different folds. Pairs from different superfamilies within the same fold are excluded from this classification sanity check. The class labels come from the supplied domain headers, not inferred sequence similarity.
 
-Controlled inputs use a recorded random seed of 466. They include 2,000 random DNA pairs, 500 DNA pairs with an exact shared block, and 500 random protein pairs. DNA uses match +2, mismatch -1, and gap -2. Proteins use BLOSUM62 with gap -4. The planted sequence is a known construction, not a guarantee that its entire interval is the unique score-optimal path.
+Controlled inputs use a recorded random seed of 466. They include 2,000 random DNA pairs, 500 DNA pairs with an exact shared block, and 500 random protein pairs. Both DNA and protein experiments use match +1, mismatch -1, and gap -1 per character. The protein experiment now uses identity scores rather than BLOSUM62. All four implementations use these same settings, defined in `experiments/study_scoring.py`. The planted sequence is a known construction, not a guarantee that its entire interval is the unique score-optimal path.
 
 HOMSTRAD's current host was unavailable during data acquisition. This study therefore uses SISY/RIPC rather than claiming HOMSTRAD coverage. The SCOP evaluation reuses RIPC domains; it is not an independent comprehensive SCOP or CATH test set. Real DNA scaling cases use versioned RefSeq records for phage lambda (NC_001416.1) and phage T7 (NC_001604.1).
 
@@ -33,7 +35,7 @@ All 5,970 evaluated pairs agree on the optimal score across the linear implement
 
 A separate 41-test package suite covers exhaustive short strings, randomized inputs under multiple scoring systems, asymmetric substitution matrices, tied optima, empty sequences, unbalanced lengths, invalid inputs, and CLI behavior. The tests compare scores and valid reconstructed paths rather than requiring the same tie-breaking decision from every implementation.
 
-The installed Parasail build showed a reproducible disagreement in `sw_striped_32` on one seeded DNA example. Scalar `sw`, `sw_scan_32`, `sw_trace_scan_32`, and `sw_striped_16` agreed with Biopython and both project implementations. The study consequently uses the validated scan routine. This is an observation about the recorded installed backend, not a claim about every Parasail build. A small reproduction script and its observed output accompany the results.
+The Parasail backend diagnostic was rerun using the new scoring. All eight available routines agree with the reference score of 12 on the diagnostic pair, with no saturation. The earlier backend discrepancy under the old scoring does not occur on this pair with the new scoring. The study retains `sw_scan_32`, validated on all 5,970 correctness cases, and `sw_trace_scan_32` for full-traceback timing.
 
 ## Biological agreement
 
@@ -41,18 +43,18 @@ For a returned alignment, predicted residue pairs are the nongap character pairs
 
 | Dataset | Pairs | Linear mean recall | Full mean recall | Linear mean precision |
 |---|---:|---:|---:|---:|
-| SISY pairwise | 107 | 30.34% | 30.70% | 24.38% |
-| RIPC | 23 | 38.48% | 38.13% | 19.51% |
+| SISY pairwise | 107 | 3.52% | 3.75% | 30.55% |
+| RIPC | 23 | 21.01% | 21.01% | 18.29% |
 
 Some references are sparse: a predicted pair absent from the supplied reference is not necessarily biologically wrong. The precision column measures reference support, not a complete false-positive rate.
 
 Means give every pair equal weight. Pooling all reference residues produces different values, also recorded in `results/correctness.json`. Small differences between the two methods arise from different tied optimal paths despite equal scores.
 
-These difficult structural references include nonmonotonic correspondences that an ordinary order-preserving sequence alignment cannot completely express. BLOSUM62 with linear gaps also need not prefer the structural reference. Consequently, exact score agreement establishes implementation correctness, while the lower reference overlap describes the limitations of this scoring model and alignment representation.
+These difficult structural references include nonmonotonic correspondences that an ordinary order-preserving sequence alignment cannot completely express. Identity substitution scores with linear gaps also need not prefer the structural reference. Compared with the earlier BLOSUM62 study, mean linear-method reference recall falls from 30.34% to 3.52% for SISY and from 38.48% to 21.01% for RIPC. This is a change in the scoring model, not a loss of score correctness. Consequently, exact score agreement establishes implementation correctness, while the lower reference overlap describes the limitations of this scoring model and alignment representation.
 
-The planted-block mean recall is 99.32% for the linear implementation and 99.46% for the full baseline. Competing optimal alignments and flanking matches mean the construction need not be recovered identically in every case.
+The planted-block mean recall is 99.63% for the linear implementation and 99.57% for the full baseline. Competing optimal alignments and flanking matches mean the construction need not be recovered identically in every case.
 
-The SCOP sanity check gives raw-score ROC AUC **0.7730**. Dividing the score by the shorter sequence's length gives AUC **0.5431**. The difference indicates substantial sensitivity to the score normalization and possible length effects. These 76 domains form a small, selected convenience sample, and pairs share domains. There is no training or tuning, and the result does not establish general remote-homology classification performance.
+The SCOP sanity check gives raw-score ROC AUC **0.6740**. Dividing the score by the shorter sequence's length gives AUC **0.4111**. The difference indicates substantial sensitivity to the score normalization and possible length effects. These 76 domains form a small, selected convenience sample, and pairs share domains. There is no training or tuning, and the result does not establish general remote-homology classification performance.
 
 ## Memory and runtime at length 4,096
 
@@ -60,12 +62,12 @@ The short scaling experiment uses square DNA pairs with a shared block covering 
 
 | Method | Median seconds | Warmed baseline RSS (MiB) | Sampled peak RSS (MiB) | RSS increase (MiB) |
 |---|---:|---:|---:|---:|
-| Full matrix | 0.0523 | 116.25 | 244.53 | 128.28 |
-| Linear space | 0.1968 | 116.86 | 117.45 | 0.59 |
-| Biopython traceback | 0.3821 | 85.97 | 106.78 | 20.81 |
-| Parasail scan traceback | 0.0316 | 85.42 | 149.64 | 64.22 |
+| Full matrix | 0.0546 | 117.23 | 245.61 | 128.38 |
+| Linear space | 0.2151 | 117.70 | 118.09 | 0.39 |
+| Biopython traceback | 0.3725 | 86.19 | 107.03 | 20.84 |
+| Parasail scan traceback | 0.0250 | 85.81 | 149.95 | 64.14 |
 
-The linear implementation takes **3.76 times** the full baseline's time on this input. The proposal's approximate 2x overhead was an expectation, not a measured result. Start-coordinate propagation, reconstruction, recursion, and output handling add costs beyond a simple score pass.
+The linear implementation takes **3.94 times** the full baseline's time on this input. The proposal's approximate 2x overhead was an expectation, not a measured result. Start-coordinate propagation, reconstruction, recursion, and output handling add costs beyond a simple score pass.
 
 Separately, calculated dynamic-programming array storage is **128.0625 MiB** for the full matrix and at most **0.1875 MiB** for the linear method, a **682.8x** reduction. These are exact formulas for the implemented buffers, not measured process peaks. They exclude encoded input, output fragments, the Python interpreter, and the compiled runtime.
 
@@ -75,9 +77,9 @@ The full baseline is measured only through length 4,096. At length 100,000 its i
 
 ## Longer alignments
 
-The linear implementation completed a **100,000-by-100,000** synthetic pair with full traceback in **107.06 seconds**. The score was **83,638**, independently confirmed by a Biopython score-only call. This is one measured run, not a median over repeated runs. The sampled post-warmup RSS increase was **10.89 MiB**. The calculated six-row DP bound was **4.58 MiB**.
+The linear implementation completed a **100,000-by-100,000** synthetic pair with full traceback in **121.32 seconds**. The score was **33,493**, independently confirmed by a Biopython score-only call. This is one measured run, not a median over repeated runs. The sampled post-warmup RSS increase was **11.56 MiB**. The calculated six-row DP bound was **4.58 MiB**.
 
-For complete lambda and T7 genomes, lengths **48,502** and **39,937**, linear traceback took **19.09 seconds** in one run and produced score **18,318**, again matching Biopython's score-only calculation. These inputs have no supplied pairwise reference, so this measures performance and score consistency, not biological alignment accuracy.
+For complete lambda and T7 genomes, lengths **48,502** and **39,937**, linear traceback took **22.47 seconds** in one run and produced score **4,581**, again matching Biopython's score-only calculation. These inputs have no supplied pairwise reference, so this measures performance and score consistency, not biological alignment accuracy.
 
 Large Biopython calls compute scores only. Their times are saved as such and are not equivalent to timing a materialized alignment. Full traceback comparisons among all four implementations are limited to the shared short-size range. No one-million-by-one-million experiment was performed: linear memory does not eliminate quadratic time.
 

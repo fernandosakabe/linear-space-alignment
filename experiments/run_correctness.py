@@ -17,18 +17,10 @@ import parasail
 from linear_alignment import align, align_full, align_score, score_alignment, Scoring
 from datasets import load_structural, aligned_pairs
 
+from study_scoring import scoring as study_scoring, oracle, MATCH, MISMATCH, SCORING_METADATA
+
 SEED = 466
 
-
-def oracle(protein=False):
-    a=PairwiseAligner(mode='local')
-    if protein:
-        a.substitution_matrix=substitution_matrices.load('BLOSUM62')
-        a.open_gap_score=a.extend_gap_score=-4
-    else:
-        a.match_score=2; a.mismatch_score=-1
-        a.open_gap_score=a.extend_gap_score=-2
-    return a
 
 
 def check(a,b,scoring,bio,pmatrix):
@@ -66,8 +58,9 @@ def main():
     out=ROOT/'results'; out.mkdir(exist_ok=True)
     rng=random.Random(SEED)
     random_seq=lambda n,alphabet: ''.join(rng.choices(alphabet,k=n))
-    dna=Scoring.dna(); protein=Scoring.blosum62(); bio_dna=oracle(); bio_protein=oracle(True)
-    pm_dna=parasail.matrix_create('ACGT',2,-1)
+    dna=study_scoring(); protein=study_scoring(True); bio_dna=oracle(); bio_protein=oracle()
+    pm_dna=parasail.matrix_create(dna.alphabet,MATCH,MISMATCH)
+    pm_protein=parasail.matrix_create(protein.alphabet,MATCH,MISMATCH)
     begun=time.perf_counter(); counts={}
     for k in range(args.random_dna):
         a=random_seq(rng.randrange(0,97),'ACGT'); b=random_seq(rng.randrange(0,97),'ACGT')
@@ -85,12 +78,12 @@ def main():
     counts['planted_dna']=args.planted
     for k in range(args.random_protein):
         a=random_seq(rng.randrange(1,97),'ARNDCQEGHILKMFPSTWYV'); b=random_seq(rng.randrange(1,97),'ARNDCQEGHILKMFPSTWYV')
-        check(a,b,protein,bio_protein,parasail.blosum62)
+        check(a,b,protein,bio_protein,pm_protein)
     counts['random_protein']=args.random_protein
     pairs,exclusions,domains=load_structural()
     biological=[]
     for pair in pairs:
-        linear,full=check(pair.a.sequence,pair.b.sequence,protein,bio_protein,parasail.blosum62)
+        linear,full=check(pair.a.sequence,pair.b.sequence,protein,bio_protein,pm_protein)
         for method,result in [('linear',linear),('full',full)]:
             predicted=aligned_pairs(result)
             # Some benchmark references offer several valid structural alternatives.
@@ -105,7 +98,7 @@ def main():
         if ca[:3]==cb[:3]: label=1
         elif ca[:2]!=cb[:2]: label=0
         else: continue  # Different superfamilies within the same fold are ambiguous negatives.
-        linear,full=check(a.sequence,b.sequence,protein,bio_protein,parasail.blosum62)
+        linear,full=check(a.sequence,b.sequence,protein,bio_protein,pm_protein)
         classification.append({'domain_a':a.name,'domain_b':b.name,'scop_a':a.scop,'scop_b':b.scop,'same_superfamily':label,'score':linear.score,'score_per_shorter_residue':linear.score/min(len(a.sequence),len(b.sequence))})
     counts['scop_domain_pairs']=len(classification)
     summaries=[]
@@ -115,7 +108,7 @@ def main():
             summaries.append({'dataset':dataset,'method':method,'pairs':len(rows),'mean_reference_recall':statistics.mean(r['reference_recall'] for r in rows),'mean_predicted_precision':statistics.mean(r['predicted_precision'] for r in rows),'micro_reference_recall':sum(r['shared_pairs'] for r in rows)/sum(r['reference_pairs'] for r in rows)})
     positives=[r for r in classification if r['same_superfamily']]
     negatives=[r for r in classification if not r['same_superfamily']]
-    summary={'seed':SEED,'checks':counts,'total_pairs_checked':sum(counts.values()),'score_disagreements':0,'invalid_reconstructions':0,'oracles':['full-matrix Smith-Waterman','Biopython PairwiseAligner','parasail sw_scan_32'],'runtime_seconds':time.perf_counter()-begun,'biological':summaries,'reference_exclusions':len(exclusions),'planted_mean_recall':{method:statistics.mean(r[method+'_recall'] for r in planted_rows) for method in ('linear','full')},'scop':{'domains':len(domains),'positive_pairs':len(positives),'negative_pairs':len(negatives),'raw_score_auc':auc([r['score'] for r in positives],[r['score'] for r in negatives]),'normalized_score_auc':auc([r['score_per_shorter_residue'] for r in positives],[r['score_per_shorter_residue'] for r in negatives]),'scope':'Small convenience sample of domains from the difficult RIPC set. Pairs share domains and are not independent. No training or parameter tuning. Not a general remote-homology benchmark.'}}
+    summary={'scoring':SCORING_METADATA,'seed':SEED,'checks':counts,'total_pairs_checked':sum(counts.values()),'score_disagreements':0,'invalid_reconstructions':0,'oracles':['full-matrix Smith-Waterman','Biopython PairwiseAligner','parasail sw_scan_32'],'runtime_seconds':time.perf_counter()-begun,'biological':summaries,'reference_exclusions':len(exclusions),'planted_mean_recall':{method:statistics.mean(r[method+'_recall'] for r in planted_rows) for method in ('linear','full')},'scop':{'domains':len(domains),'positive_pairs':len(positives),'negative_pairs':len(negatives),'raw_score_auc':auc([r['score'] for r in positives],[r['score'] for r in negatives]),'normalized_score_auc':auc([r['score_per_shorter_residue'] for r in positives],[r['score_per_shorter_residue'] for r in negatives]),'scope':'Small convenience sample of domains from the difficult RIPC set. Pairs share domains and are not independent. No training or parameter tuning. Not a general remote-homology benchmark.'}}
     write_csv(out/'biological.csv',biological); write_csv(out/'scop_pairs.csv',classification); write_csv(out/'planted.csv',planted_rows)
     (out/'data_exclusions.json').write_text(json.dumps(exclusions,indent=2)+'\n')
     (out/'correctness.json').write_text(json.dumps(summary,indent=2)+'\n')

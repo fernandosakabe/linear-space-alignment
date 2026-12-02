@@ -7,65 +7,67 @@
   "sequence_a": "GCCATAAAGTTGTGGATATTTAGTAGTACTCACACTTGTATTCAAACCCGACGCCAATTCTGATAGCACTCAGAAGTCCCTTATACCTTC",
   "sequence_b": "TACCGAGAAGCCGATGGCCGTAAGCCGAGTTAGAGAAGCGAATGATTTTTAATGATAGATGGTTTGATCAGAGCAGAAGTC",
   "scoring": {
-    "match": 2,
+    "match": 1,
     "mismatch": -1,
-    "gap_per_symbol": -2,
-    "parasail_open": 2,
-    "parasail_extend": 2
+    "insertion_per_symbol": -1,
+    "deletion_per_symbol": -1,
+    "protein_model": "identity substitution scores, not BLOSUM62",
+    "parasail_open": 1,
+    "parasail_extend": 1
   },
   "reference_scores": {
-    "biopython": 39,
-    "linear_alignment": 39,
-    "full_matrix": 39
+    "biopython": 12,
+    "linear_alignment": 12,
+    "full_matrix": 12
   },
   "kernels": {
     "sw": {
       "available": true,
-      "score": 39,
+      "score": 12,
       "saturated": false,
       "matches_reference": true
     },
     "sw_scan_32": {
       "available": true,
-      "score": 39,
+      "score": 12,
       "saturated": false,
       "matches_reference": true
     },
     "sw_striped_32": {
       "available": true,
-      "score": 36,
+      "score": 12,
       "saturated": false,
-      "matches_reference": false
+      "matches_reference": true
     },
     "sw_striped_16": {
       "available": true,
-      "score": 39,
+      "score": 12,
       "saturated": false,
       "matches_reference": true
     },
     "sw_diag_32": {
       "available": true,
-      "score": 0,
-      "saturated": true,
-      "matches_reference": false
+      "score": 12,
+      "saturated": false,
+      "matches_reference": true
     },
     "sw_trace_scan_32": {
       "available": true,
-      "score": 39,
+      "score": 12,
       "saturated": false,
       "matches_reference": true
     },
     "sw_trace_striped_32": {
       "available": true,
-      "score": 39,
+      "score": 12,
       "saturated": false,
       "matches_reference": true
     },
     "sw_trace_diag_32": {
       "available": true,
-      "score": 0,
-      "saturated": true,
-      "matches_reference": false
+      "score": 12,
+      "saturated": false,
+      "matches_reference": true
     }
   },
   "interpretation": "This is a diagnostic of the installed build on this platform. It does not establish behavior on other builds or architectures. The benchmark uses sw_scan_32, separately validated on the full correctness set."

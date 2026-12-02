@@ -1,4 +1,11 @@
 {
+  "scoring": {
+    "match": 1,
+    "mismatch": -1,
+    "insertion_per_symbol": -1,
+    "deletion_per_symbol": -1,
+    "protein_model": "identity substitution scores, not BLOSUM62"
+  },
   "seed": 466,
   "checks": {
     "random_dna": 2000,
@@ -15,52 +22,52 @@
     "Biopython PairwiseAligner",
     "parasail sw_scan_32"
   ],
-  "runtime_seconds": 6.1415130830000635,
+  "runtime_seconds": 3.427236125000036,
   "biological": [
     {
       "dataset": "RIPC",
       "method": "linear",
       "pairs": 23,
-      "mean_reference_recall": 0.3847826086956522,
-      "mean_predicted_precision": 0.19512614497252437,
-      "micro_reference_recall": 0.758988015978695
+      "mean_reference_recall": 0.21014492753623187,
+      "mean_predicted_precision": 0.18285024154589372,
+      "micro_reference_recall": 0.640479360852197
     },
     {
       "dataset": "RIPC",
       "method": "full",
       "pairs": 23,
-      "mean_reference_recall": 0.38130434782608696,
-      "mean_predicted_precision": 0.19231876440176995,
-      "micro_reference_recall": 0.7509986684420772
+      "mean_reference_recall": 0.21014492753623187,
+      "mean_predicted_precision": 0.18285024154589372,
+      "micro_reference_recall": 0.640479360852197
     },
     {
       "dataset": "SISY-pairwise",
       "method": "linear",
       "pairs": 107,
-      "mean_reference_recall": 0.30337578980224383,
-      "mean_predicted_precision": 0.2437972349066679,
-      "micro_reference_recall": 0.38450673620165143
+      "mean_reference_recall": 0.03518332192812032,
+      "mean_predicted_precision": 0.30545684844750265,
+      "micro_reference_recall": 0.03215993046501521
     },
     {
       "dataset": "SISY-pairwise",
       "method": "full",
       "pairs": 107,
-      "mean_reference_recall": 0.3069956702135145,
-      "mean_predicted_precision": 0.2474983491653011,
-      "micro_reference_recall": 0.38906996957844414
+      "mean_reference_recall": 0.03748588864927337,
+      "mean_predicted_precision": 0.3151535380507343,
+      "micro_reference_recall": 0.033246414602346806
     }
   ],
   "reference_exclusions": 23,
   "planted_mean_recall": {
-    "linear": 0.9932054534079618,
-    "full": 0.9945982010051502
+    "linear": 0.9962663724539302,
+    "full": 0.9956716473178274
   },
   "scop": {
     "domains": 76,
     "positive_pairs": 59,
     "negative_pairs": 2781,
-    "raw_score_auc": 0.7730209228481403,
-    "normalized_score_auc": 0.5430829051859165,
+    "raw_score_auc": 0.6740381157856886,
+    "normalized_score_auc": 0.41105504055973036,
     "scope": "Small convenience sample of domains from the difficult RIPC set. Pairs share domains and are not independent. No training or parameter tuning. Not a general remote-homology benchmark."
   }
 }

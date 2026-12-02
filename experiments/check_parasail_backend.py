@@ -19,6 +19,7 @@ from Bio.Align import PairwiseAligner
 import parasail
 
 from linear_alignment import align, align_full
+from study_scoring import scoring, oracle as make_oracle, MATCH, MISMATCH, GAP, SCORING_METADATA
 
 
 SEQUENCE_A = "GCCATAAAGTTGTGGATATTTAGTAGTACTCACACTTGTATTCAAACCCGACGCCAATTCTGATAGCACTCAGAAGTCCCTTATACCTTC"
@@ -26,14 +27,13 @@ SEQUENCE_B = "TACCGAGAAGCCGATGGCCGTAAGCCGAGTTAGAGAAGCGAATGATTTTTAATGATAGATGGTTTG
 
 
 def main():
-    matrix = parasail.matrix_create("ACGT", 2, -1)
-    oracle = PairwiseAligner(mode="local", match_score=2, mismatch_score=-1,
-                            open_gap_score=-2, extend_gap_score=-2)
+    matrix = parasail.matrix_create("ACGTN", MATCH, MISMATCH)
+    oracle = make_oracle()
     reference = int(oracle.score(SEQUENCE_A, SEQUENCE_B))
     scores = {
         "biopython": reference,
-        "linear_alignment": align(SEQUENCE_A, SEQUENCE_B).score,
-        "full_matrix": align_full(SEQUENCE_A, SEQUENCE_B).score,
+        "linear_alignment": align(SEQUENCE_A, SEQUENCE_B, scoring()).score,
+        "full_matrix": align_full(SEQUENCE_A, SEQUENCE_B, scoring()).score,
     }
     kernels = {}
     for name in ("sw", "sw_scan_32", "sw_striped_32", "sw_striped_16", "sw_diag_32",
@@ -43,7 +43,7 @@ def main():
             kernels[name] = {"available": False}
             continue
         try:
-            result = function(SEQUENCE_A, SEQUENCE_B, 2, 2, matrix)
+            result = function(SEQUENCE_A, SEQUENCE_B, -GAP, -GAP, matrix)
             kernels[name] = {"available": True, "score": int(result.score),
                              "saturated": bool(result.saturated),
                              "matches_reference": int(result.score) == reference}
@@ -57,8 +57,7 @@ def main():
         "biopython": Bio.__version__,
         "sequence_a": SEQUENCE_A,
         "sequence_b": SEQUENCE_B,
-        "scoring": {"match": 2, "mismatch": -1, "gap_per_symbol": -2,
-                    "parasail_open": 2, "parasail_extend": 2},
+        "scoring": dict(SCORING_METADATA, parasail_open=-GAP, parasail_extend=-GAP),
         "reference_scores": scores,
         "kernels": kernels,
         "interpretation": (

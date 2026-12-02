@@ -25,3 +25,7 @@ The NCBI RefSeq entries are Enterobacteria phage lambda `NC_001416.1` (48,502 ba
 ## Synthetic controls
 
 Only after locating the existing references, the study adds seeded random DNA and protein correctness checks and DNA pairs with an identical planted block. These controls isolate implementation behavior. They are not biological reference alignments. The scaling workload uses independent random DNA backgrounds with a shared block of one quarter of the sequence length, beginning one third of the way through each sequence. All random seeds are explicit in the experiment scripts.
+
+## Current scoring
+
+The rerun uses match +1, mismatch -1, insertion -1, and deletion -1 for all DNA and protein cases. Protein scoring is identity-based rather than BLOSUM62. Input sequences, reference mappings, exclusions, and random seeds are unchanged.

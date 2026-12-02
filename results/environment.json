@@ -1,5 +1,12 @@
 {
-  "date": "2026-12-01",
+  "date": "2026-12-02",
+  "scoring": {
+    "match": 1,
+    "mismatch": -1,
+    "insertion_per_symbol": -1,
+    "deletion_per_symbol": -1,
+    "protein_model": "identity substitution scores, not BLOSUM62"
+  },
   "system": "Darwin",
   "release": "27.0.0",
   "machine": "arm64",

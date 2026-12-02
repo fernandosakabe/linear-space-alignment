@@ -18,6 +18,9 @@ import time
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'src'))
 from datasets import fasta_sequence
+from study_scoring import scoring as study_scoring, oracle, MATCH, MISMATCH, GAP, SCORING_METADATA
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 
 def inputs(length,dataset):
@@ -36,9 +39,9 @@ def worker(method,length,dataset,repeats):
     import parasail
     from Bio.Align import PairwiseAligner
     from linear_alignment import align,align_full,align_score,Scoring,score_alignment
-    scoring=Scoring.dna()
-    bio=PairwiseAligner(mode='local',match_score=2,mismatch_score=-1,open_gap_score=-2,extend_gap_score=-2)
-    pmatrix=parasail.matrix_create('ACGT',2,-1)
+    scoring=study_scoring()
+    bio=oracle()
+    pmatrix=parasail.matrix_create(scoring.alphabet,MATCH,MISMATCH)
     def invoke(a,b):
         if method=='linear':
             r=align(a,b,scoring); return r.score,r.aligned_a,r.aligned_b
@@ -47,7 +50,7 @@ def worker(method,length,dataset,repeats):
         if method=='biopython':
             r=bio.align(a,b)[0]; return int(r.score),str(r[0]),str(r[1])
         if method=='parasail':
-            r=parasail.sw_trace_scan_32(a,b,2,2,pmatrix)
+            r=parasail.sw_trace_scan_32(a,b,-GAP,-GAP,pmatrix)
             if r.saturated: raise RuntimeError('Parasail saturation')
             return int(r.score),r.traceback.query,r.traceback.ref
         if method=='linear_score': return align_score(a,b,scoring),None,None
@@ -70,7 +73,7 @@ def worker(method,length,dataset,repeats):
         del result
     assert len(set(scores))==1
     highwater=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-    print(json.dumps({'method':method,'dataset':dataset,'length_a':len(a),'length_b':len(b),'score':scores[0],'seconds_median':statistics.median(timings),'seconds_min':min(timings),'seconds_max':max(timings),'repetitions':repeats,'timings_seconds':timings,'highwater_after_bytes':highwater if sys.platform=='darwin' else highwater*1024,'semantics':'score only' if method.endswith('_score') else 'score and materialized traceback'}),flush=True)
+    print(json.dumps({'match':MATCH,'mismatch':MISMATCH,'insertion':GAP,'deletion':GAP,'method':method,'dataset':dataset,'length_a':len(a),'length_b':len(b),'score':scores[0],'seconds_median':statistics.median(timings),'seconds_min':min(timings),'seconds_max':max(timings),'repetitions':repeats,'timings_seconds':timings,'highwater_after_bytes':highwater if sys.platform=='darwin' else highwater*1024,'semantics':'score only' if method.endswith('_score') else 'score and materialized traceback'}),flush=True)
 
 
 def run_one(method,length,dataset,repeats):
@@ -138,7 +141,7 @@ def main():
         for method in ('linear','biopython_score'):
             r=run_one(method,0,'genbank',1);rows.append(r);group.append(r);save(rows);print(json.dumps(r),flush=True)
         assert len({r['score'] for r in group})==1
-    environment={'date':'2026-12-01','system':platform.system(),'release':platform.release(),'machine':platform.machine(),'python':platform.python_version(),'processor':platform.processor(),'cpu_count':os.cpu_count(),'packages':{p:importlib.metadata.version(p) for p in ['numpy','numba','biopython','parasail','psutil']},'measurement':'Each method/size in a fresh process; two tiny warmup calls exclude imports and compilation. Three repetitions unless size >=32768 or complete GenBank genomes (one). Parent samples current RSS every 2 ms after warmup and input creation. RSS deltas can miss brief allocations and include allocator behavior; highwater values include process startup. DP buffer bytes are calculated from implemented arrays, exclude inputs, outputs, Python, JIT, and native runtime. Timing includes input encoding and materializing returned traceback. Large Biopython score-only runs validate scores and are not equivalent traceback speed comparisons.'}
+    environment={'date':datetime.now(ZoneInfo('America/Chicago')).date().isoformat(),'scoring':SCORING_METADATA,'system':platform.system(),'release':platform.release(),'machine':platform.machine(),'python':platform.python_version(),'processor':platform.processor(),'cpu_count':os.cpu_count(),'packages':{p:importlib.metadata.version(p) for p in ['numpy','numba','biopython','parasail','psutil']},'measurement':'Each method/size in a fresh process; two tiny warmup calls exclude imports and compilation. Three repetitions unless size >=32768 or complete GenBank genomes (one). Parent samples current RSS every 2 ms after warmup and input creation. RSS deltas can miss brief allocations and include allocator behavior; highwater values include process startup. DP buffer bytes are calculated from implemented arrays, exclude inputs, outputs, Python, JIT, and native runtime. Timing includes input encoding and materializing returned traceback. Large Biopython score-only runs validate scores and are not equivalent traceback speed comparisons.'}
     (ROOT/'results/environment.json').write_text(json.dumps(environment,indent=2)+'\n')
 
 if __name__=='__main__': main()

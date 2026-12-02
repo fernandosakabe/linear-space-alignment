@@ -6,9 +6,11 @@ CS 466 project by Fernando Kenji Sakabe.
 
 ## Results
 
+The current study uses **match +1, mismatch -1, insertion -1, and deletion -1** for DNA and proteins. Protein comparisons use identity scores in this rerun rather than BLOSUM62. Settings are shared by every implementation in `experiments/study_scoring.py`.
+
 - **5,970 pairs:** no optimal-score disagreements against the full baseline, Biopython, and the validated Parasail scan backend. Every alignment from the project implementations re-scores correctly.
-- **4,096 characters per sequence:** sampled RSS growth of **0.59 MiB** for linear space versus **128.28 MiB** for the full matrix, with **3.76x** the median running time. Calculated DP array bounds are **0.188 MiB** and **128.063 MiB**, respectively.
-- **100,000 characters per sequence:** complete linear traceback in **107.06 seconds** in one run, with the optimal score independently confirmed. The full matrix at this size is a theoretical **80.0 GB** allocation and was not run.
+- **4,096 characters per sequence:** sampled RSS growth of **0.39 MiB** for linear space versus **128.38 MiB** for the full matrix, with **3.94x** the median running time. Calculated DP array bounds are **0.188 MiB** and **128.063 MiB**, respectively.
+- **100,000 characters per sequence:** complete linear traceback in **121.32 seconds** in one run, with the optimal score independently confirmed. The full matrix at this size is a theoretical **80.0 GB** allocation and was not run.
 - **41 passing package tests**, including exhaustive short cases, randomized comparisons, and CLI checks.
 
 These measurements exclude compilation. Sampled process memory is not the same as algorithm array storage. See the [report](docs/report.md) and [raw results](results/summary.json) for the protocol, biological results, and limitations.
@@ -30,23 +32,23 @@ The `fast` extra enables Numba compilation. The package also runs without Numba,
 ## Command-line examples
 
 ```bash
-# Recover a DNA alignment from a two-record FASTA.
-linear-align examples/dna.fasta
+# Recover a DNA alignment using the study scoring.
+linear-align examples/dna.fasta --match 1 --mismatch -1 --gap -1
 
 # Emit coordinates and gapped sequences as JSON.
-linear-align examples/dna.fasta --json
+linear-align examples/dna.fasta --match 1 --mismatch -1 --gap -1 --json
 
 # Full-matrix reference under exactly the same scoring model.
-linear-align examples/dna.fasta --method full --json
+linear-align examples/dna.fasta --method full --match 1 --mismatch -1 --gap -1 --json
 
 # Protein alignment with BLOSUM62 and a linear gap cost of -4.
 linear-align examples/proteins.fasta --scoring blosum62 --json
 
 # Compute only the optimal score.
-linear-align examples/dna.fasta --method score
+linear-align examples/dna.fasta --method score --match 1 --mismatch -1 --gap -1
 ```
 
-Two separate FASTA paths are also supported, with one record in each. Output coordinates are zero-based, half-open intervals. Different tied optimal paths can have the same score. DNA defaults are match `+2`, mismatch `-1`, and gap `-2` per symbol. The DNA alphabet is `ACGTN`; `N` is treated as an ordinary fifth symbol, not a wildcard. Protein scoring uses Biopython's BLOSUM62 alphabet.
+Two separate FASTA paths are also supported, with one record in each. Output coordinates are zero-based, half-open intervals. Different tied optimal paths can have the same score. The CLI defaults remain separate from the explicit study settings. DNA defaults are match `+2`, mismatch `-1`, and gap `-2` per symbol. The DNA alphabet is `ACGTN`; `N` is treated as an ordinary fifth symbol, not a wildcard. Protein scoring uses Biopython's BLOSUM62 alphabet.
 
 The full baseline refuses more than 25,000,000 cells by default. `--max-cells` changes that limit. Increasing it can exhaust memory: the score matrix alone uses eight bytes per cell. The first call to a Numba kernel includes compilation or cache-loading overhead.
 
@@ -55,7 +57,7 @@ The full baseline refuses more than 25,000,000 cells by default. `--max-cells` c
 ```python
 from linear_alignment import Scoring, align, align_full, score_alignment
 
-scoring = Scoring.dna(match=2, mismatch=-1, gap=-2)
+scoring = Scoring.dna(match=1, mismatch=-1, gap=-1)
 result = align("GGGACGTACCCC", "TTTACGTAGGG", scoring)
 assert result.score == align_full("GGGACGTACCCC", "TTTACGTAGGG", scoring).score
 assert score_alignment(result.aligned_a, result.aligned_b, scoring) == result.score
