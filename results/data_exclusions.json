@@ -1,0 +1,117 @@
+[
+  {
+    "dataset": "SISY-pairwise",
+    "pair": "1b12A-2mysA",
+    "reason": "reference mapping issue: missing=0, residue_mismatches=4, nonempty_alternatives=1"
+  },
+  {
+    "dataset": "SISY-pairwise",
+    "pair": "1b9mA-1fr3KL",
+    "reason": "multiple peptide chains; a single sequence would create artificial adjacency"
+  },
+  {
+    "dataset": "SISY-pairwise",
+    "pair": "1cewI-1n9jAB",
+    "reason": "multiple peptide chains; a single sequence would create artificial adjacency"
+  },
+  {
+    "dataset": "SISY-pairwise",
+    "pair": "1d9cAB-1itfA",
+    "reason": "multiple peptide chains; a single sequence would create artificial adjacency"
+  },
+  {
+    "dataset": "SISY-pairwise",
+    "pair": "1ecmAB-2csmA",
+    "reason": "multiple peptide chains; a single sequence would create artificial adjacency"
+  },
+  {
+    "dataset": "SISY-pairwise",
+    "pair": "1eq6A-1tu1AB",
+    "reason": "multiple peptide chains; a single sequence would create artificial adjacency"
+  },
+  {
+    "dataset": "SISY-pairwise",
+    "pair": "1h9cA-1phrA",
+    "reason": "reference mapping issue: missing=0, residue_mismatches=1, nonempty_alternatives=1"
+  },
+  {
+    "dataset": "SISY-pairwise",
+    "pair": "1ie0A-1j6wA",
+    "reason": "reference mapping issue: missing=0, residue_mismatches=1, nonempty_alternatives=1"
+  },
+  {
+    "dataset": "SISY-pairwise",
+    "pair": "1ihrAB-1tolA",
+    "reason": "multiple peptide chains; a single sequence would create artificial adjacency"
+  },
+  {
+    "dataset": "SISY-pairwise",
+    "pair": "1jvnA-1uwcA",
+    "reason": "reference mapping issue: missing=0, residue_mismatches=1, nonempty_alternatives=1"
+  },
+  {
+    "dataset": "SISY-pairwise",
+    "pair": "1l3aA-1pcfAB",
+    "reason": "multiple peptide chains; a single sequence would create artificial adjacency"
+  },
+  {
+    "dataset": "SISY-pairwise",
+    "pair": "1mbyAB-1umwA",
+    "reason": "multiple peptide chains; a single sequence would create artificial adjacency"
+  },
+  {
+    "dataset": "SISY-pairwise",
+    "pair": "1mhmAB-1tluAB",
+    "reason": "multiple peptide chains; a single sequence would create artificial adjacency"
+  },
+  {
+    "dataset": "SISY-pairwise",
+    "pair": "1mpyA-1ss4AB",
+    "reason": "multiple peptide chains; a single sequence would create artificial adjacency"
+  },
+  {
+    "dataset": "SISY-pairwise",
+    "pair": "1mvfDE-1n0gA",
+    "reason": "multiple peptide chains; a single sequence would create artificial adjacency"
+  },
+  {
+    "dataset": "SISY-pairwise",
+    "pair": "1n1cAB-1s9uA",
+    "reason": "multiple peptide chains; a single sequence would create artificial adjacency"
+  },
+  {
+    "dataset": "SISY-pairwise",
+    "pair": "1orjA-1vh6AB",
+    "reason": "multiple peptide chains; a single sequence would create artificial adjacency"
+  },
+  {
+    "dataset": "SISY-pairwise",
+    "pair": "1p6oA-1wkqAB",
+    "reason": "multiple peptide chains; a single sequence would create artificial adjacency"
+  },
+  {
+    "dataset": "SISY-pairwise",
+    "pair": "1p8cADE-2gmyA",
+    "reason": "multiple peptide chains; a single sequence would create artificial adjacency"
+  },
+  {
+    "dataset": "SISY-pairwise",
+    "pair": "1t3tA-1t4aAB",
+    "reason": "multiple peptide chains; a single sequence would create artificial adjacency"
+  },
+  {
+    "dataset": "SISY-pairwise",
+    "pair": "1ugmA-1wz3AB",
+    "reason": "multiple peptide chains; a single sequence would create artificial adjacency"
+  },
+  {
+    "dataset": "SISY-pairwise",
+    "pair": "1vk1A-1vz0AC",
+    "reason": "multiple peptide chains; a single sequence would create artificial adjacency"
+  },
+  {
+    "dataset": "SISY-pairwise",
+    "pair": "2ch9A-4monAB",
+    "reason": "multiple peptide chains; a single sequence would create artificial adjacency"
+  }
+]

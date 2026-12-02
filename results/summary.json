@@ -1,0 +1,256 @@
+{
+  "correctness": {
+    "seed": 466,
+    "checks": {
+      "random_dna": 2000,
+      "planted_dna": 500,
+      "random_protein": 500,
+      "reference_protein": 130,
+      "scop_domain_pairs": 2840
+    },
+    "total_pairs_checked": 5970,
+    "score_disagreements": 0,
+    "invalid_reconstructions": 0,
+    "oracles": [
+      "full-matrix Smith-Waterman",
+      "Biopython PairwiseAligner",
+      "parasail sw_scan_32"
+    ],
+    "runtime_seconds": 6.1415130830000635,
+    "biological": [
+      {
+        "dataset": "RIPC",
+        "method": "linear",
+        "pairs": 23,
+        "mean_reference_recall": 0.3847826086956522,
+        "mean_predicted_precision": 0.19512614497252437,
+        "micro_reference_recall": 0.758988015978695
+      },
+      {
+        "dataset": "RIPC",
+        "method": "full",
+        "pairs": 23,
+        "mean_reference_recall": 0.38130434782608696,
+        "mean_predicted_precision": 0.19231876440176995,
+        "micro_reference_recall": 0.7509986684420772
+      },
+      {
+        "dataset": "SISY-pairwise",
+        "method": "linear",
+        "pairs": 107,
+        "mean_reference_recall": 0.30337578980224383,
+        "mean_predicted_precision": 0.2437972349066679,
+        "micro_reference_recall": 0.38450673620165143
+      },
+      {
+        "dataset": "SISY-pairwise",
+        "method": "full",
+        "pairs": 107,
+        "mean_reference_recall": 0.3069956702135145,
+        "mean_predicted_precision": 0.2474983491653011,
+        "micro_reference_recall": 0.38906996957844414
+      }
+    ],
+    "reference_exclusions": 23,
+    "planted_mean_recall": {
+      "linear": 0.9932054534079618,
+      "full": 0.9945982010051502
+    },
+    "scop": {
+      "domains": 76,
+      "positive_pairs": 59,
+      "negative_pairs": 2781,
+      "raw_score_auc": 0.7730209228481403,
+      "normalized_score_auc": 0.5430829051859165,
+      "scope": "Small convenience sample of domains from the difficult RIPC set. Pairs share domains and are not independent. No training or parameter tuning. Not a general remote-homology benchmark."
+    }
+  },
+  "benchmark_4096": {
+    "full": {
+      "method": "full",
+      "dataset": "synthetic",
+      "length_a": 4096,
+      "length_b": 4096,
+      "score": 3347,
+      "seconds_median": 0.05232762499963428,
+      "seconds_min": 0.051179707999835955,
+      "seconds_max": 0.06049899999925401,
+      "repetitions": 3,
+      "timings_seconds": [
+        0.06049899999925401,
+        0.051179707999835955,
+        0.05232762499963428
+      ],
+      "highwater_after_bytes": 256393216,
+      "semantics": "score and materialized traceback",
+      "baseline_rss_bytes": 121896960,
+      "highwater_before_bytes": 121896960,
+      "sampled_peak_rss_bytes": 256409600,
+      "sampled_rss_delta_bytes": 134512640,
+      "rss_samples": 94,
+      "dp_buffer_bound_bytes": 134283272
+    },
+    "linear": {
+      "method": "linear",
+      "dataset": "synthetic",
+      "length_a": 4096,
+      "length_b": 4096,
+      "score": 3347,
+      "seconds_median": 0.19678387499970995,
+      "seconds_min": 0.19603491599991685,
+      "seconds_max": 0.19712087500010966,
+      "repetitions": 3,
+      "timings_seconds": [
+        0.19678387499970995,
+        0.19712087500010966,
+        0.19603491599991685
+      ],
+      "highwater_after_bytes": 123125760,
+      "semantics": "score and materialized traceback",
+      "baseline_rss_bytes": 122535936,
+      "highwater_before_bytes": 122535936,
+      "sampled_peak_rss_bytes": 123158528,
+      "sampled_rss_delta_bytes": 622592,
+      "rss_samples": 266,
+      "dp_buffer_bound_bytes": 196656
+    },
+    "biopython": {
+      "method": "biopython",
+      "dataset": "synthetic",
+      "length_a": 4096,
+      "length_b": 4096,
+      "score": 3347,
+      "seconds_median": 0.38205466699946555,
+      "seconds_min": 0.3813687919991935,
+      "seconds_max": 0.3825810839998667,
+      "repetitions": 3,
+      "timings_seconds": [
+        0.38205466699946555,
+        0.3825810839998667,
+        0.3813687919991935
+      ],
+      "highwater_after_bytes": 111935488,
+      "semantics": "score and materialized traceback",
+      "baseline_rss_bytes": 90144768,
+      "highwater_before_bytes": 90144768,
+      "sampled_peak_rss_bytes": 111968256,
+      "sampled_rss_delta_bytes": 21823488,
+      "rss_samples": 472,
+      "dp_buffer_bound_bytes": null
+    },
+    "parasail": {
+      "method": "parasail",
+      "dataset": "synthetic",
+      "length_a": 4096,
+      "length_b": 4096,
+      "score": 3347,
+      "seconds_median": 0.03156029199999466,
+      "seconds_min": 0.026482166999812762,
+      "seconds_max": 0.03327216699926794,
+      "repetitions": 3,
+      "timings_seconds": [
+        0.03156029199999466,
+        0.03327216699926794,
+        0.026482166999812762
+      ],
+      "highwater_after_bytes": 156876800,
+      "semantics": "score and materialized traceback",
+      "baseline_rss_bytes": 89571328,
+      "highwater_before_bytes": 89571328,
+      "sampled_peak_rss_bytes": 156909568,
+      "sampled_rss_delta_bytes": 67338240,
+      "rss_samples": 50,
+      "dp_buffer_bound_bytes": null
+    }
+  },
+  "linear_time_over_full_4096": 3.76061162724441,
+  "full_dp_bytes_over_linear_dp_bytes_4096": 682.8333333333334,
+  "longest_synthetic_alignment": {
+    "method": "linear",
+    "dataset": "synthetic",
+    "length_a": 100000,
+    "length_b": 100000,
+    "score": 83638,
+    "seconds_median": 107.06428120799956,
+    "seconds_min": 107.06428120799956,
+    "seconds_max": 107.06428120799956,
+    "repetitions": 1,
+    "timings_seconds": [
+      107.06428120799956
+    ],
+    "highwater_after_bytes": 134250496,
+    "semantics": "score and materialized traceback",
+    "baseline_rss_bytes": 122847232,
+    "highwater_before_bytes": 122847232,
+    "sampled_peak_rss_bytes": 134266880,
+    "sampled_rss_delta_bytes": 11419648,
+    "rss_samples": 42818,
+    "dp_buffer_bound_bytes": 4800048
+  },
+  "genbank": [
+    {
+      "method": "linear",
+      "dataset": "genbank",
+      "length_a": 48502,
+      "length_b": 39937,
+      "score": 18318,
+      "seconds_median": 19.092597916998784,
+      "seconds_min": 19.092597916998784,
+      "seconds_max": 19.092597916998784,
+      "repetitions": 1,
+      "timings_seconds": [
+        19.092597916998784
+      ],
+      "highwater_after_bytes": 126369792,
+      "semantics": "score and materialized traceback",
+      "baseline_rss_bytes": 122306560,
+      "highwater_before_bytes": 122306560,
+      "sampled_peak_rss_bytes": 126386176,
+      "sampled_rss_delta_bytes": 4079616,
+      "rss_samples": 7652,
+      "dp_buffer_bound_bytes": 1917024
+    },
+    {
+      "method": "biopython_score",
+      "dataset": "genbank",
+      "length_a": 48502,
+      "length_b": 39937,
+      "score": 18318,
+      "seconds_median": 5.8284005420009635,
+      "seconds_min": 5.8284005420009635,
+      "seconds_max": 5.8284005420009635,
+      "repetitions": 1,
+      "timings_seconds": [
+        5.8284005420009635
+      ],
+      "highwater_after_bytes": 90046464,
+      "semantics": "score only",
+      "baseline_rss_bytes": 90046464,
+      "highwater_before_bytes": 90046464,
+      "sampled_peak_rss_bytes": 90062848,
+      "sampled_rss_delta_bytes": 16384,
+      "rss_samples": 2342,
+      "dp_buffer_bound_bytes": null
+    }
+  ],
+  "environment": {
+    "date": "2026-12-01",
+    "system": "Darwin",
+    "release": "27.0.0",
+    "machine": "arm64",
+    "python": "3.12.14",
+    "processor": "arm",
+    "cpu_count": 12,
+    "packages": {
+      "numpy": "2.5.5",
+      "numba": "0.68.1",
+      "biopython": "1.88",
+      "parasail": "1.3.4",
+      "psutil": "7.2.2"
+    },
+    "measurement": "Each method/size in a fresh process; two tiny warmup calls exclude imports and compilation. Three repetitions unless size >=32768 or complete GenBank genomes (one). Parent samples current RSS every 2 ms after warmup and input creation. RSS deltas can miss brief allocations and include allocator behavior; highwater values include process startup. DP buffer bytes are calculated from implemented arrays, exclude inputs, outputs, Python, JIT, and native runtime. Timing includes input encoding and materializing returned traceback. Large Biopython score-only runs validate scores and are not equivalent traceback speed comparisons."
+  },
+  "theoretical_full_matrix_100000_bytes": 80001600008,
+  "theoretical_linear_dp_100000_bytes": 4800048,
+  "theoretical_only": "The 100000 full matrix is not allocated or timed. Both methods remain quadratic in time."
+}

@@ -1,0 +1,17 @@
+{
+  "pyproject.toml": "05d8d4b3a1d64e15fc5baf53e08b317da1c19662cc08feaef45febadbdc3154c",
+  "src/linear_alignment/__init__.py": "86113e6837bfee86338ae92733cc3e2ffeece8708e3129e3eb9464bca7c49a9f",
+  "src/linear_alignment/__main__.py": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
+  "src/linear_alignment/cli.py": "89e9e007d7749b62bdbfc4ea9643e5c7ef86a1485e1cc1d29bd0944c5c2977a3",
+  "src/linear_alignment/core.py": "03d590f5159600fc3ed4f3849eb556313b19aab01d563143e3839459ba6ff0d9",
+  "src/linear_alignment/kernels.py": "af9264ef9157c132f6030bfb15686d7d3ccd046faed993d0cdd1961f554fff02",
+  "experiments/benchmark.py": "131c58bf93e05b2d48f1033288f870da71332e76940e91c0879bba67012c12e2",
+  "experiments/check_parasail_backend.py": "984efadcd0dfc83f1d3ff3f58292c7abdb5122a129629339604239b973ffcb00",
+  "experiments/datasets.py": "050481334e262c7608622eda11b35a59feb7a078ceb50f1dcffa58f7ff5d38ce",
+  "experiments/fetch_data.py": "3239c174f97d912f2577615fbbcf3d57fde7a519e11fd28e64113fc738641c0b",
+  "experiments/run_correctness.py": "ab79ae4400c6cb1dfd771f9a2a84cd3fdf0689854484016c2c8f8f03428294f8",
+  "experiments/run_study.py": "22d972d0eab0615fd66ca1da488df713cc1c9043feca2e0d8c272cdea1e374cf",
+  "experiments/summarize.py": "d1abc6fa07cc5776428552221c91dbebf97cdd41ae11a10ee742ca78566dff84",
+  "tests/test_cli.py": "98603601cf322b2a8f1423e7437889979f6179474dd4e206a66dacc342f4ad9d",
+  "tests/test_core.py": "e1639974e3b18a60f54cae8bcc3992f4cbff697a3791c5692c0bc6b0a493a1b2"
+}

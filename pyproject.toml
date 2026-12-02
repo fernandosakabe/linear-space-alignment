@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "linear-space-alignment"
+version = "0.1.0"
+description = "Exact local sequence alignment with Hirschberg traceback in linear space"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "biopython>=1.83"]
+
+[project.optional-dependencies]
+fast = ["numba>=0.59"]
+dev = ["pytest>=8", "numba>=0.59", "matplotlib>=3.8", "psutil>=5.9"]
+comparison = ["parasail>=1.3"]
+
+[project.scripts]
+linear-align = "linear_alignment.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

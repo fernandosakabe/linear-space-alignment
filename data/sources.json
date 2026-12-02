@@ -1,0 +1,29 @@
+{
+  "retrieved_on": "2026-12-01",
+  "sources": [
+    {
+      "file": "stra_eval.zip",
+      "url": "https://pbwww.services.came.sbg.ac.at/RSA/download/stra_eval.zip",
+      "dataset": "SISY pairwise and RIPC reference alignments",
+      "documentation": "https://pbwww.services.came.sbg.ac.at/?page_id=154",
+      "sha256": "a974535624fcc2cd64b8895c49b08d32618ec551e8176977918ae56f5a61c6b1",
+      "bytes": 76302169
+    },
+    {
+      "file": "NC_001416.1.fasta",
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=NC_001416.1&rettype=fasta&retmode=text",
+      "dataset": "Enterobacteria phage lambda RefSeq NC_001416.1",
+      "documentation": "https://www.ncbi.nlm.nih.gov/nuccore/NC_001416.1",
+      "sha256": "78a78913d3585570fa28b7cec05e4fcf067c1aaa3740d37a377f2babda70618c",
+      "bytes": 49254
+    },
+    {
+      "file": "NC_001604.1.fasta",
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=nuccore&id=NC_001604.1&rettype=fasta&retmode=text",
+      "dataset": "Enterobacteria phage T7 RefSeq NC_001604.1",
+      "documentation": "https://www.ncbi.nlm.nih.gov/nuccore/NC_001604.1",
+      "sha256": "4411e203f3ffac4d85f42d6994714cb86d495440b678ebab9e5a075f5fdc7c7a",
+      "bytes": 40563
+    }
+  ]
+}
