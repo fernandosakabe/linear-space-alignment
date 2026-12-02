@@ -1,6 +1,6 @@
 # Presentation
 
-Open `index.html` in a browser for the five-slide presentation. The black-and-white deck is self-contained and works offline.
+Open `index.html` in a browser for the five-slide presentation. The deck uses white backgrounds and black Arial text. It is self-contained and works offline.
 
 - Use the arrow keys or the Previous and Next buttons to advance.
 - Press **F** for fullscreen and **N** for speaker notes.
