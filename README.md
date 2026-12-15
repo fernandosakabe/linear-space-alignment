@@ -13,7 +13,7 @@ The current study uses **match +1, mismatch -1, insertion -1, and deletion -1** 
 - **100,000 characters per sequence:** complete linear traceback in **121.32 seconds** in one run, with the optimal score independently confirmed. The full matrix at this size is a theoretical **80.0 GB** allocation and was not run.
 - **41 passing package tests**, including exhaustive short cases, randomized comparisons, and CLI checks.
 
-These measurements exclude compilation. Sampled process memory is not the same as algorithm array storage. See the [report](docs/report.md) and [raw results](results/summary.json) for the protocol, biological results, and limitations.
+These measurements exclude compilation. Sampled process memory is not the same as algorithm array storage. See the [PDF report](docs/CS466-Sakabe.pdf), [study notes](docs/report.md) and [raw results](results/summary.json) for the protocol, biological results, and limitations.
 
 ![Runtime and storage scaling](results/scaling.png)
 
