@@ -90,9 +90,6 @@ The repository includes measured results and figures under `results/`, data prov
 
 Correctness means matching the optimal score and returning a valid alignment that re-scores to that value. Structural reference agreement measures biological fidelity under the chosen scoring model. These are separate tests.
 
-## Presentation
-
-The [five-slide deck](presentation/index.html) works offline in a browser. The [three-minute script](presentation/script.md) includes slide timings and notes for questions.
 
 ## Scope
 
