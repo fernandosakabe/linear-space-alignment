@@ -4,7 +4,7 @@ An exact Smith–Waterman implementation that reconstructs an optimal local alig
 
 CS 466 project by Fernando Kenji Sakabe.
 
-[Extended scientific paper](docs/CS466-Sakabe-Extended.pdf) · [Short course report](docs/CS466-Sakabe.pdf)
+[Extended scientific paper](docs/CS466-Sakabe-Extended.pdf) · [Short course report](docs/CS466-Sakabe.pdf) · [LaTeX source](docs/CS466-Sakabe.tex)
 
 ## Results
 

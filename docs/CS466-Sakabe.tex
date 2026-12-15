@@ -1,0 +1,157 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,booktabs}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{1.3em}
+\setlength{\parskip}{3pt}
+\linespread{1.04}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Recovering a Smith--Waterman Alignment\\[4pt] in Linear Space\par}
+\medskip
+Fernando Kenji Sakabe \quad CS 466 \quad December 2026
+\end{center}
+\begin{abstract}
+Two rows of scores suffice to find the best local alignment score, but by the time the search ends, the algorithm has overwritten most of the path. I implemented a local alignment algorithm that carries the start of each candidate path through the search and reconstructs the winning region with Hirschberg's algorithm. The implementation matched the reference scores on 5,970 sequence pairs. On two DNA sequences of length 4,096, sampled memory growth fell from 128.38 to 0.39 MiB compared with a full score matrix. Reconstructing the alignment took 3.94 times as long overall. The same implementation returned a complete alignment for two sequences of length 100,000 in 121 seconds.
+\end{abstract}
+
+\section{Introduction}
+Suppose two DNA sequences share a short region, but the letters on either side are unrelated. A local alignment lets us ask which parts of the sequences correspond without forcing the flanks into the comparison. Smith and Waterman~\cite{sw} solved this problem by allowing an alignment to start over at any position. The largest entry in their score matrix gives the optimal score and a place to begin tracing the alignment backward.
+
+The difficulty for long inputs is keeping that matrix available. For two sequences of length 100,000, even a single eight-byte score per cell requires about 80 GB. If I wanted only the score, I could discard each row as soon as I had finished computing the next one. For this project I also wanted the position of the match in each input and the two aligned strings, including any gaps.
+
+I separated the search for the matching region from the problem of reconstructing its alignment. The first pass records enough information to identify both ends of one optimum. The second pass uses Hirschberg's divide-and-conquer method~\cite{hirschberg} inside those boundaries. This is a narrower problem than finding multiple local similarities, as studied by Huang and Miller~\cite{huang}. I return one alignment even when several earn the same score.
+
+The main question was how much extra computation this approach would require. I implemented a full-matrix version for comparison and measured both programs on the same inputs. I also compared the scores with two alignment libraries and checked the returned residue pairs against structural references. These last two checks address different questions. An algorithm can maximize a scoring rule exactly even when that rule favors a poor biological alignment.
+
+\newpage
+\section{Methods}
+\subsection{Finding the local interval}
+Let $x$ and $y$ have lengths $m$ and $n$. I place the shorter sequence along the columns, so $n\leq m$. In all reported experiments a match earns one point, a mismatch costs one point, and each inserted or deleted letter costs one point. Write $s(a,b)=1$ if $a=b$ and $-1$ otherwise. With $H_{i,0}=H_{0,j}=0$, the score at prefix boundary $(i,j)$ is
+\begin{equation}
+ H_{i,j}=\max\{0,\ H_{i-1,j-1}+s(x_i,y_j),\ H_{i-1,j}-1,\ H_{i,j-1}-1\}.
+\end{equation}
+A diagonal move pairs two letters. The other two moves place a gap in one of the strings. Taking zero discards an unhelpful prefix. The baseline keeps the entire matrix and follows these choices backward from a maximum until it reaches zero.
+
+The linear version keeps a pair of start coordinates alongside each active score. When a move wins, the new cell inherits the starting point of its predecessor. At a reset, the cell records its own boundary as the start of an empty path. Whenever the score exceeds the highest value seen so far, I copy the score, its origin and the current cell into a separate record.
+
+Why keep so many starts if only one answer is needed? Two paths reaching the same cell have exactly the same possible continuations under a linear gap penalty. The lower-scoring path can never overtake the other one. Paths at \emph{different} cells still have different letters ahead of them. Discarding all but the current leader would lose some of those possibilities.
+
+\subsection{A tied optimum}
+Consider \texttt{TACGTA} and \texttt{GACGCA}. Table~\ref{tab:example} follows one diagonal. The coordinate $(1,1)$ means that one letter of each input has already been consumed.
+\begin{center}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Boundary $i=j$ & 1 & 2 & 3 & 4 & 5 & 6\\
+Letters & T/G & A/A & C/C & G/G & T/C & A/A\\
+\midrule
+$H_{i,i}$ & 0 & 1 & 2 & 3 & 2 & 3\\
+Best score so far & 0 & 1 & 2 & 3 & 3 & 3\\
+\bottomrule
+\end{tabular}
+\par\smallskip\refstepcounter{table}\label{tab:example}\small Table \thetable. Selected cells from the local search. Both paths start at $(1,1)$.
+\end{center}
+The first score of three comes from matching \texttt{ACG}. The later mismatch and match cancel, so \texttt{ACGTA} aligned with \texttt{ACGCA} also scores three. The strict update rule keeps the first endpoint, $(4,4)$. The scan can overwrite that row because the best record already contains both boundaries.
+
+\newpage
+\subsection{Reconstructing the path}
+Once the search fixes the boundaries, I solve a global alignment problem on just those two substrings. To see why this works, let $S$ be the highest local score. The recorded path proves that a global alignment of the selected substrings can earn $S$. If another global path earned more, it would also be a valid local alignment of the original inputs. That would contradict the choice of $S$.
+
+Hirschberg's algorithm splits the first substring at its middle row. For every possible cut $j$ in the second substring, a forward pass computes the best score $F(j)$ up to the cut. A reverse pass computes the best score $B(j)$ from the cut to the end. Every path crosses the middle row, so an optimal path passes through a column
+\[
+ j^* \in \operatorname*{arg\,max}_j \{F(j)+B(j)\}.
+\]
+For example, split \texttt{ACGTA} after \texttt{AC} and align it against \texttt{ACTA}. The reverse scores below are indexed from the left so that both rows refer to the same cuts.
+\begin{center}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Cut in \texttt{ACTA} & 0 & 1 & 2 & 3 & 4\\
+\midrule
+$F(j)$ & $-2$ & 0 & 2 & 1 & 0\\
+$B(j)$ & 0 & 1 & 1 & $-1$ & $-3$\\
+$F(j)+B(j)$ & $-2$ & 1 & \textbf{3} & 0 & $-3$\\
+\bottomrule
+\end{tabular}
+\par\smallskip\refstepcounter{table}\small Table \thetable. The optimal cut falls after the second letter of \texttt{ACTA}.
+\end{center}
+The left half pairs \texttt{AC} with \texttt{AC}. The right half aligns \texttt{GTA} with \texttt{-TA}. The leading gap in the right half costs one point. Allowing a local restart there would lose the cost of connecting the halves. Joining them gives \texttt{ACGTA} against \texttt{AC-TA}, with four matches and one gap.
+
+\subsection{Implementation and complexity}
+I used NumPy arrays for storage and Numba to compile the loops. Each cell reads the newly computed value to its left. Evaluating the entire row in one ordinary array expression would read that value before the update.
+
+The scan stores two score rows and four coordinate rows, each with $n+1$ eight-byte integers. After completing row $i$, it reuses the storage for row $i-1$. The reconstruction releases its score vectors before either recursive call and passes index ranges instead of copying substrings. The working arrays use $O(n)$ space, the recursion stack uses $O(\log m)$, and the inputs and output bring total storage to $O(m+n)$. The scan visits $mn$ cells. The areas of the reconstruction subproblems decrease geometrically across levels, keeping total time at $O(mn)$.
+
+\newpage
+\section{Validation}
+\subsection{Checking scores and paths}
+I compared the two project implementations with Biopython's \texttt{PairwiseAligner}~\cite{bio} and Parasail's \texttt{sw\_scan\_32}~\cite{parasail}. All four used the same identity scores and linear gap costs. For empty inputs I used the known score of zero because some library routines reject empty sequences.
+
+The test set contained 2,000 random DNA pairs, 500 DNA pairs with a shared block, 500 random protein pairs, 130 structural reference pairs and 2,840 domain pairs with SCOP labels. The random seed was 466. Across the 5,970 cases there were no score disagreements. For both project implementations, I also removed the gaps from each returned string and checked that the remaining letters matched the reported input interval. I then scored the printed alignment column by column. Every reconstruction passed both checks. Comparing the strings directly across methods would have rejected valid ties like the one in Table~\ref{tab:example}.
+
+\subsection{Recovery of known correspondences}
+For the controlled DNA cases, I inserted the same block of 20 to 69 bases into independently generated flanks. I counted a base as recovered only when the alignment paired it with its original partner in the other copy. Mean recall was 99.63\% for linear space and 99.57\% for the full matrix. An exact copy guarantees a feasible alignment, but flanking matches can change which path wins.
+
+The protein references came from the SISY and RIPC assessment archive~\cite{data}. Of 153 references, I excluded 19 multichain examples to avoid joining separate chains and four cases where the reference residues disagreed with the coordinate files. For each remaining pair I measured the fraction of reference residue pairs recovered (recall) and the fraction of predicted pairs supported by the reference (precision).
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Dataset & Pairs & Linear recall & Full recall & Linear precision\\
+\midrule
+SISY & 107 & 3.52\% & 3.75\% & 30.55\%\\
+RIPC & 23 & 21.01\% & 21.01\% & 18.29\%\\
+\bottomrule
+\end{tabular}
+\par\smallskip\refstepcounter{table}\small Table \thetable. Mean agreement with structural references, weighting each input pair equally.
+\end{center}
+When several references were available, I used the one with the highest recall for each path. This favors higher recall. Sparse references also leave some plausible predictions unannotated. Even with the favorable selection rule, the linear method recovered only 3.52\% of SISY correspondences on average. The scoring rule penalizes every amino acid change equally, and some structural correspondences change residue order. An ordinary sequence alignment cannot represent all of those changes.
+
+\newpage
+\section{Running time and memory}
+I ran each method and input size in a separate process on an ARM64 Mac using Python 3.12.14. Two small calls warmed up each process before measurement. The short DNA inputs shared a block covering one quarter of each sequence. Timings include encoding the input and producing both gapped strings. For Parasail I used the traceback variant \texttt{sw\_trace\_scan\_32}.
+
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Method & Time (ms) & Baseline (MiB) & Peak (MiB) & Increase (MiB)\\
+\midrule
+Full matrix & 54.59 & 117.23 & 245.61 & 128.38\\
+Linear space & 215.07 & 117.70 & 118.09 & 0.39\\
+Biopython & 372.54 & 86.19 & 107.03 & 20.84\\
+Parasail & 24.96 & 85.81 & 149.95 & 64.14\\
+\bottomrule
+\end{tabular}
+\par\smallskip\refstepcounter{table}\label{tab:time}\small Table \thetable. Median time over three runs at 4,096 bases per sequence. Memory columns give sampled resident set size (RSS). One MiB equals $2^{20}$ bytes.
+\end{center}
+
+The linear method took 3.94 times as long as my full-matrix baseline. I had expected closer to twice the time based on the extra score passes. That estimate left out the work of carrying two coordinates at each cell. The measurements combine this cost with recursion and output handling, so I cannot assign the difference to any one step. Parasail was fastest, and the linear method took about 58\% of Biopython's time.
+
+The memory comparison depends on where measurement begins. The linear program added the least memory during the workload, while Biopython had the lowest total peak because it started about 32 MiB lower. The parent process sampled RSS about every two milliseconds, including rescoring and cleanup. Sampling can miss brief allocations, and a process can reuse memory it already holds.
+
+The array sizes give a more direct comparison. At length 4,096 the full matrix requires $8(4097)^2$ bytes, or 128.06 MiB. The rolling arrays require $48(4097)$ bytes, or 0.19 MiB. The ratio is roughly 683 to one. These figures exclude the interpreter, compiled code, input and output.
+
+\subsection{Longer inputs}
+The full baseline stops at 25 million cells by default. Its estimated 80 GB matrix for two 100,000-base sequences was never allocated. The linear program completed that pair in 121.32 seconds with 11.56 MiB of additional sampled RSS and a score of 33,493. For phages lambda and T7 (48,502 and 39,937 bases), it took 22.47 seconds and returned 4,581. Each long result comes from one run. Biopython independently confirmed both scores in score-only mode. Those calls omit traceback, so I excluded their times from the comparison in Table~\ref{tab:time}.
+
+\newpage
+\section{Conclusion and future work}
+The clearest benefit of the linear implementation was the ability to recover a path when the full matrix would have been impractical on the test machine. On the smaller inputs that fit comfortably in memory, I paid a substantial time penalty for that flexibility. The scan still visits every pair of positions, even if the best local match occupies only a few letters.
+
+I would next measure the search and reconstruction separately. Holding input length fixed while varying the shared block would change the amount of work in the second stage. This would help explain how much of the slowdown comes from tracking origins throughout the matrix and how much comes from realigning the selected region.
+
+The protein results suggest a separate experiment. I would compare identity scoring with BLOSUM62 on the same references, then repeat both settings with affine gaps. A gap crossing the midpoint must incur its opening cost only once. Following Myers and Miller~\cite{myers}, the reconstruction would have to remember whether the cut falls inside a gap. I would first check that implementation against a full affine matrix on examples with long gaps crossing the split.
+
+\paragraph{Code and data.}
+The \href{https://github.com/fernandosakabe/linear-space-alignment}{project repository} contains the installation instructions, benchmark tables and data manifest. The genome accessions are \texttt{NC\_001416.1} and \texttt{NC\_001604.1}. The study uses explicit scores of $+1$ and $-1$ throughout.
+
+\begin{thebibliography}{9}
+\small
+\bibitem{sw} T. F. Smith and M. S. Waterman. Identification of common molecular subsequences. \emph{Journal of Molecular Biology}, 147:195--197, 1981.
+\bibitem{hirschberg} D. S. Hirschberg. A linear space algorithm for computing maximal common subsequences. \emph{Communications of the ACM}, 18:341--343, 1975.
+\bibitem{huang} X. Huang and W. Miller. A time-efficient, linear-space local similarity algorithm. \emph{Advances in Applied Mathematics}, 12:337--357, 1991.
+\bibitem{bio} Biopython. \href{https://biopython.org/docs/latest/Tutorial/chapter_pairwise.html}{Pairwise sequence alignment}. \emph{Biopython Tutorial and Cookbook}. Version 1.88 used in the experiments.
+\bibitem{parasail} J. Daily. Parasail: SIMD C library for global, semi-global, and local pairwise sequence alignments. \emph{BMC Bioinformatics}, 17:81, 2016.
+\bibitem{data} University of Salzburg. \href{https://pbwww.services.came.sbg.ac.at/?page_id=154}{SISY and RIPC structural alignment assessment archive}. Retrieved December 1, 2026.
+\bibitem{myers} E. W. Myers and W. Miller. Optimal alignments in linear space. \emph{Computer Applications in the Biosciences}, 4:11--17, 1988.
+\end{thebibliography}
+\end{document}
