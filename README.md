@@ -4,6 +4,8 @@ An exact Smith–Waterman implementation that reconstructs an optimal local alig
 
 CS 466 project by Fernando Kenji Sakabe.
 
+[Extended scientific paper](docs/CS466-Sakabe-Extended.pdf) · [Short course report](docs/CS466-Sakabe.pdf)
+
 ## Results
 
 The current study uses **match +1, mismatch -1, insertion -1, and deletion -1** for DNA and proteins. Protein comparisons use identity scores in this rerun rather than BLOSUM62. Settings are shared by every implementation in `experiments/study_scoring.py`.
